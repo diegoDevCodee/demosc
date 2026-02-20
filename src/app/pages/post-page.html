@@ -1,0 +1,56 @@
+<div class="max-w-6xl mx-auto p-8">
+  <header class="mb-12 text-center">
+    <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight">Gestión de Publicaciones</h1>
+    <p class="mt-2 text-lg text-slate-600">
+      CRUD con Angular 21 · Observables + Signals · Atomic Design
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Sidebar con Formulario -->
+    <aside class="lg:col-span-1">
+      <div class="sticky top-8">
+        <app-post-form
+          [editingPost]="postService.selectedPost$()"
+          (save)="handleSave($event)"
+          (cancel)="postService.selectedPost$.set(null)"
+        />
+
+        @if (postService.error$()) {
+          <div class="mt-4 p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
+            {{ postService.error$() }}
+          </div>
+        }
+      </div>
+    </aside>
+
+    <!-- Lista de Posts -->
+    <main class="lg:col-span-2">
+      @if (postService.loading$()) {
+        <div class="flex justify-center p-20">
+          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          @for (post of postService.posts$(); track post.id) {
+            <app-post-card
+              [post]="post"
+              (edit)="postService.selectedPost$.set($event)"
+              (delete)="handleDelete($event)"
+            />
+          } @empty {
+            <div
+              class="col-span-full py-20 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200"
+            >
+              <p class="text-slate-500">No hay publicaciones disponibles.</p>
+            </div>
+          }
+        </div>
+
+        <footer class="mt-8 text-sm text-slate-400 text-center">
+          Total: {{ postService.totalPosts() }} publicaciones
+        </footer>
+      }
+    </main>
+  </div>
+</div>
